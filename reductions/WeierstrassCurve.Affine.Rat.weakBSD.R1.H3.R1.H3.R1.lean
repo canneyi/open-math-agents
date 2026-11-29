@@ -70,7 +70,7 @@ theorem exists_order_of_ne_zero {M : ℂ → ℂ} (hM : Differentiable ℂ M) {z
     ∃ a : ℕ, (∀ j : ℕ, j < a → iteratedDeriv j M 1 = 0) ∧ iteratedDeriv a M 1 ≠ 0 := by
   have hord : analyticOrderAt M 1 ≠ ⊤ := by
     intro htop
-    have h0 := (analyticOrderAt_eq_top_iff_eq_zero (1 : ℂ) fun w ↦ hM.analyticAt w).mp htop
+    have h0 := (AnalyticOnNhd.analyticOrderAt_eq_top_iff_eq_zero (1 : ℂ) fun w ↦ hM.analyticAt w).mp htop
     exact hz (congrFun h0 z)
   obtain ⟨a, ha⟩ := ENat.ne_top_iff_exists.mp hord
   exact ⟨a, (analyticOrderAt_eq_nat_iff_iteratedDeriv_eq_zero (hM.analyticAt 1)).mp ha.symm⟩
