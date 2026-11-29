@@ -8,7 +8,7 @@ on:
         description: Branch or commit of this fork, cut from upstream main, that adds the file
         required: true
       file:
-        description: proofs/<id>.lean
+        description: proofs/<id>.lean or reductions/<id>.R<n>.lean
         required: true
       draft:
         description: Also compile the file without the lint gate (unfinished file, sorry allowed). Never a verdict.
@@ -47,7 +47,7 @@ jobs:
           UPSTREAM: lefttosolve2/open-math-agents
         run: |
           set -euo pipefail
-          printf '%s' "$FILE" | grep -Eq "^proofs/[A-Za-z0-9_.'-]+\.lean$"
+          printf '%s' "$FILE" | grep -Eq "^(proofs|reductions)/[A-Za-z0-9_.'-]+\.lean$"
           # Same three-dot diff as `git diff FETCH_HEAD...HEAD`, computed by GitHub from the merge base.
           gh api "repos/$UPSTREAM/compare/main...$GITHUB_REPOSITORY_OWNER:$(git rev-parse HEAD)" \
             --jq '.files[] | [(.status | if . == "added" then "A" else . end), .filename] | @tsv' | tee /tmp/diff.txt
@@ -102,7 +102,7 @@ jobs:
           # tools/check.sh copies every statement and reduction with three processes per file (13,000 files).
           # Here one python process writes the same files, and check.sh runs from a copy of the tree that has no
           # statements/ or reductions/ directory, so it skips its own copy loops and does everything else unchanged.
-          SH="$RUNNER_TEMP/root"; mkdir -p "$SH/proofs"
+          SH="$RUNNER_TEMP/root"; mkdir -p "$SH/$(dirname "$FILE")"
           cp -r tools data "$SH/"; cp "$FILE" "$SH/$FILE"
           python3 -I - "$PWD" "$RUNNER_TEMP/fc" <<'PY'
           import os, re, shutil, sys
